@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {initB6,runB6} from '../scripts/b6-dynamic-meme.mjs';
+import {spawnPython} from '../scripts/python-bin.mjs';
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'b6-production-'));
 after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
@@ -81,6 +82,6 @@ test('normal B6 init carries the mature engine, leaves both native plans unappro
   await assert.rejects(runB6('check-review',[dir,'--ratio','16:9','--review','outputs/review/motion-review.json']),/must author/);
   // Validation must not import untrusted authored scene code.
   fs.writeFileSync(path.join(dir,'scene.py'),'raise RuntimeError("must not import")\n');
-  const r=spawnSync('python3',[path.join(dir,'run.py'),'validate',dir,'--ratio','16:9'],{encoding:'utf8'});
+  const r=spawnPython([path.join(dir,'run.py'),'validate',dir,'--ratio','16:9'],{encoding:'utf8'});
   assert.notEqual(r.status,0);assert(!r.stderr.includes('must not import'));
 });

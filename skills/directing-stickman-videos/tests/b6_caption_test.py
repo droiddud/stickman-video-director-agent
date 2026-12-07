@@ -150,11 +150,15 @@ class ArchivoCaptionContract(unittest.TestCase):
     def test_three_actual_rasters_match_measured_reference_widths_at_same_size(self):
         # The long phrases use native landscape space; they are not squeezed into
         # the narrower portrait semantic-caption safe zone or horizontally scaled.
+        from PIL import ImageFont
         profile = captions.default_profile('16:9', 1280, 720, 'archivo-black')
         profile['native_layout_reason'] = 'Same-size font comparison in native landscape safe space.'
         renderer = captions.CaptionRenderer(self.base, '16:9', 1280, 720, profile)
-        measured = {'anyway.': (221, 48), 'He sold the Eiffel Tower.': (642, 48),
-                    'He gave her two pieces.': (629, 58)}
+        raqm = getattr(renderer.font, 'layout_engine', None) == getattr(ImageFont.Layout, 'RAQM', None)
+        measured = ({'anyway.': (216, 48), 'He sold the Eiffel Tower.': (634, 48),
+                     'He gave her two pieces.': (626, 58)} if raqm else
+                    {'anyway.': (221, 48), 'He sold the Eiffel Tower.': (642, 48),
+                     'He gave her two pieces.': (629, 58)})
         self.assertEqual((profile['font_size'], profile['stroke'], profile['baseline'], profile['band']),
                          (47, 4, 620, [568, 664]))
         for text, (width, height) in measured.items():
@@ -173,14 +177,13 @@ class ArchivoCaptionContract(unittest.TestCase):
         for key in ('profile', 'font_family', 'font_file', 'font_sha256'):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'differs from primary contract'):
                 captions.validate_profile({**public, key: original[key]}, '9:16', 720, 1280)
-        target = self.base / captions.ARCHIVO_FONT_FILE
-        data = target.read_bytes()
-        try:
+        with tempfile.TemporaryDirectory(prefix='b6-caption-archivo-bad-') as directory:
+            bad_base = Path(directory)
+            target = bad_base / captions.ARCHIVO_FONT_FILE
+            target.parent.mkdir(parents=True)
             shutil.copyfile(ROOT / 'assets/fonts/Nunito.ttf', target)
             with self.assertRaisesRegex(ValueError, 'font identity differs'):
-                captions.validate_profile(public, '9:16', 720, 1280, self.base)
-        finally:
-            target.write_bytes(data)
+                captions.validate_profile(public, '9:16', 720, 1280, bad_base)
         # Even the approved public font cannot silently enter the old profile.
         with tempfile.TemporaryDirectory(prefix='b6-caption-mislabeled-') as directory:
             base = Path(directory)

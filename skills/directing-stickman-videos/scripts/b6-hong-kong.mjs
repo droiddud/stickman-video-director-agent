@@ -4,6 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {provisionFonts, verifyProvisionedFontLicenses} from './b6-fonts.mjs';
+import {spawnPython} from './python-bin.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const PACK=path.join(ROOT,'assets/b6/hong-kong-v90');
@@ -56,7 +57,7 @@ export function runHK(command,args) {
   const cmd=[local(base,'run.py'),command,base];
   for(const name of ['--start','--seconds','--output'])if(args.includes(name))cmd.push(name,opt(args,name));
   for(const name of ['--trusted-code','--full-qc'])if(args.includes(name))cmd.push(name);
-  const r=spawnSync(opt(args,'--python',process.env.B6_PYTHON||'python3'),cmd,{encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},maxBuffer:4*1024*1024});
+  const r=spawnPython(cmd,{encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},maxBuffer:4*1024*1024},{explicit:opt(args,'--python')});
   if(r.error)throw r.error;
   if(r.status!==0)throw new Error(r.stderr||r.stdout||'V90 renderer failed');
   if(command==='validate')return JSON.parse(r.stdout);

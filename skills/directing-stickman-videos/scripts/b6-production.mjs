@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {initHK} from './b6-hong-kong.mjs';
 import {checkPublicCaptionFont,provisionPublicCaptionFont} from './b6-fonts.mjs';
+import {spawnPython} from './python-bin.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const opt=(a,k,d)=>a.includes(k)?a[a.indexOf(k)+1]:d;
@@ -57,7 +58,7 @@ export function runProduction(command,args) {
   const cmd=[path.join(base,'run.py'),command,base];
   for(const name of ['--ratio','--start','--seconds','--output','--report','--review','--note','--draft-scale','--required-views'])if(args.includes(name))cmd.push(name,opt(args,name));
   if(args.includes('--trusted-code'))cmd.push('--trusted-code');
-  const r=spawnSync(opt(args,'--python',process.env.B6_PYTHON||'python3'),cmd,{encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},maxBuffer:4*1024*1024});
+  const r=spawnPython(cmd,{encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},maxBuffer:4*1024*1024},{explicit:opt(args,'--python')});
   if(r.error)throw r.error;
   if(r.status!==0)throw new Error(r.stderr||r.stdout||'B6 production failed');
   const last=r.stdout.lastIndexOf('\nRESULT ');

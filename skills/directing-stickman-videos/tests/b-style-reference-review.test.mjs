@@ -295,9 +295,11 @@ test('missing author may render evidence but cannot accept; actual media metadat
   const out=path.join(f.dir,'wrong');fs.mkdirSync(out);const p=project();p.width=320;
   await assert.rejects(()=>buildBStyleReferenceEvidence(p,{...f.args,out}),/dimensions\/fps/);
   p.width=160;p.fps=24;await assert.rejects(()=>buildBStyleReferenceEvidence(p,{...f.args,out}),/dimensions\/fps/);p.fps=30;
-  const linked=path.join(f.dir,'linked.mp4');fs.symlinkSync(f.file,linked);
-  await assert.rejects(()=>buildBStyleReferenceEvidence(project(),{...f.args,file:linked,out}),/symlink/);
   p.width=160;p.fingerprint='a different current fingerprint';await assert.rejects(()=>buildBStyleReferenceEvidence(p,{...f.args,out}),/matching project fingerprint/);
+  const linked=path.join(f.dir,'linked.mp4');
+  try { fs.symlinkSync(f.file,linked); }
+  catch (error) { if (error.code === 'EPERM') return t.skip('symlink not permitted on this Windows host'); throw error; }
+  await assert.rejects(()=>buildBStyleReferenceEvidence(project(),{...f.args,file:linked,out}),/symlink/);
 });
 
 for(const style of ['B1','B2'])test(`${style} stale project, plan, source and rewritten artifact manifests cannot be laundered into acceptance`,async t=>{

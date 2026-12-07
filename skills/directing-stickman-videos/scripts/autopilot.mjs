@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {ROOT, STYLES, FFMPEG, FFPROBE, run, probe, loadProject, outputDir, save, json, hashFile, sha, groupWords} from './autopilot-core.mjs';
+import {spawnPython} from './python-bin.mjs';
 import {BRIAN} from './b4-runtime.mjs';
 import {B4_HOOK, B4_PORTRAIT} from './b4-opening.mjs';
 import {installedWorkflow, workflowHint, checkB4InstalledSamples} from './b-style-workflow.mjs';
@@ -24,7 +25,7 @@ async function main() {
       try { checks.b4_approved_effect_samples = checkB4InstalledSamples(); } catch { checks.b4_approved_effect_samples = false; }
     }
     if (option('--style') === 'B6') {
-      const r = spawnSync(option('--python', process.env.B6_PYTHON || 'python3'), ['-c', 'import sys,numpy,PIL,cv2; assert sys.version_info >= (3,9); print("ok")'], {encoding: 'utf8'});
+      const r = spawnPython(['-c', 'import sys,numpy,PIL,cv2; assert sys.version_info >= (3,9); print("ok")'], {encoding: 'utf8'}, {explicit: option('--python')});
       checks.b6_python_paint_dependencies = r.status === 0;
       const {checkPublicCaptionFont} = await import('./b6-fonts.mjs');
       try { checks.b6_public_caption_font = checkPublicCaptionFont(ROOT).ok; } catch { checks.b6_public_caption_font = false; }

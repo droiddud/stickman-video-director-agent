@@ -1,2 +1,21 @@
+# Enforce LF line endings so SHA-256 integrity checks match on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.mp4 binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.m4a binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
+
 # Preserve the verified source prompt verbatim, including original trailing spaces.
 references/b5-mei-original-prompt.md whitespace=-blank-at-eol

@@ -17,7 +17,7 @@ const require=createRequire(import.meta.url);
 export const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const PACK=path.join(ROOT,'assets/b5');
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
-const command=(exe,args)=>{const r=spawnSync(exe,args,{encoding:'utf8',maxBuffer:8e6});if(r.status!==0)throw Error(r.stderr||`${exe} failed`);return r.stdout};
+const command=(exe,args)=>{const r=process.platform==='win32'&&/\.(?:cmd|bat)$/i.test(exe)?spawnSync(process.env.ComSpec||'cmd.exe',['/d','/s','/c',exe,...args],{encoding:'utf8',maxBuffer:8e6}):spawnSync(exe,args,{encoding:'utf8',maxBuffer:8e6});if(r.status!==0)throw Error(r.stderr||r.error?.message||`${exe} failed`);return r.stdout};
 const ffmpeg=process.env.FFMPEG||'ffmpeg',ffprobe=process.env.FFPROBE||'ffprobe';
 const probe=f=>JSON.parse(command(ffprobe,['-v','error','-show_entries','format=duration:stream=codec_type,width,height,r_frame_rate,nb_frames','-of','json',f]));
 function files(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{const f=path.join(dir,e.name);if(e.isSymbolicLink())throw Error('Symlink not allowed: '+f);return e.isDirectory()?files(f):[f]})}

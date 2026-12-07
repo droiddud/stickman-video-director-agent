@@ -52,6 +52,12 @@ function stubCommands(f) {
   const sentinel = path.join(f.tmp, 'encoder-called'), encoder = path.join(f.tmp, 'encoder-stub.cjs'), probe = path.join(f.tmp, 'probe-stub.cjs');
   fs.writeFileSync(encoder, '#!/usr/bin/env node\nrequire("node:fs").appendFileSync(' + JSON.stringify(sentinel) + ',"called\\n");process.stderr.write("MOCK_ENCODER_REACHED_NO_MEDIA_WRITTEN");process.exit(71);\n');
   fs.writeFileSync(probe, '#!/usr/bin/env node\nprocess.stdout.write(JSON.stringify({streams:[{codec_type:"audio"}],format:{duration:"2"}}));\n');
+  if (process.platform === 'win32') {
+    const encoderCmd = path.join(f.tmp, 'encoder-stub.cmd'), probeCmd = path.join(f.tmp, 'probe-stub.cmd');
+    fs.writeFileSync(encoderCmd, `@"${process.execPath}" "${encoder}" %*\r\n`);
+    fs.writeFileSync(probeCmd, `@"${process.execPath}" "${probe}" %*\r\n`);
+    return {sentinel, env: {...process.env, FFMPEG: encoderCmd, FFPROBE: probeCmd}};
+  }
   fs.chmodSync(encoder, 0o755); fs.chmodSync(probe, 0o755);
   return {sentinel, env: {...process.env, FFMPEG: encoder, FFPROBE: probe}};
 }

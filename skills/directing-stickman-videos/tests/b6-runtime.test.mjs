@@ -50,12 +50,13 @@ test('landscape and portrait have independent composition, timing, staging and c
   assert.doesNotThrow(()=>loadB6(dir,'16:9',{visualOnly:true}));
 });
 
-test('native validation rejects unexplained flashes and non-project asset escapes',()=>{
+test('native validation rejects unexplained flashes and non-project asset escapes',t=>{
   const dir=project('boundaries'),f=path.join(dir,'formats/landscape.json'),original=read(f);
   edit(f,v=>{v.shots[0].end=.5;v.shots[0].camera.keys=[v.shots[0].camera.keys[0]];v.shots[1].start=.5;});
   assert.throws(()=>loadB6(dir,'16:9',{visualOnly:true}),/sub-0.9s/);save(f,original);
   const escape=path.join(tmp,'outside.png');fs.copyFileSync(path.join(dir,'paint/letter.png'),escape);
-  fs.symlinkSync(escape,path.join(dir,'escape.png'));
+  try { fs.symlinkSync(escape,path.join(dir,'escape.png')); }
+  catch (error) { if (error.code === 'EPERM') return t.skip('symlink not permitted on this Windows host'); throw error; }
   edit(path.join(dir,'project.json'),v=>{v.assets.letter='escape.png';});
   assert.throws(()=>loadB6(dir,'16:9',{visualOnly:true}),/inside the project/);
 });

@@ -131,7 +131,7 @@ def remember_failure(context, review_rel, data, reason='Observed review is pendi
     path.parent.mkdir(parents=True, exist_ok=True)
     frozen = Path(context.base) / rel
     if not frozen.exists():
-        frozen.write_text(payload)
+        frozen.write_bytes(payload.encode('utf-8'))
     binding = {'path': rel, 'sha256': digest, 'fingerprint': data['fingerprint'], 'preview': data['preview'],
                'source_review': review_rel, 'source_sha256': source_sha}
     state['active'] = binding
@@ -160,7 +160,7 @@ def read(path):
 
 
 def save(path, data):
-    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+    Path(path).write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
 def sha(path):

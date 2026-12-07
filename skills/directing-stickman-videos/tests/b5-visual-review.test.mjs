@@ -244,7 +244,9 @@ test('candidate media metadata, location, symlinks and post-review hash changes 
   fs.rmSync(innerReview);
   fs.appendFileSync(f.video, 'changed bytes');
   assert.throws(() => verifyB5VisualAcceptance(f.args), /video hash changed/);
-  const realVideo = path.join(f.tmp, 'real.mp4'); fs.renameSync(f.video, realVideo); fs.symlinkSync(realVideo, f.video);
+  const realVideo = path.join(f.tmp, 'real.mp4'); fs.renameSync(f.video, realVideo);
+  try { fs.symlinkSync(realVideo, f.video); }
+  catch (error) { if (error.code === 'EPERM') return t.skip('symlink not permitted on this Windows host'); throw error; }
   await assert.rejects(buildB5ReviewPack(f.args), /symlink/);
 });
 

@@ -10,7 +10,7 @@ sys.dont_write_bytecode=True
 TRUSTED_PUPPET_RUNTIME_SHA256='adc4bd4ddcbe2bb184381d080e99ebe1f4bd1beb3b0b6b1a841930ae15d5bed8'
 TRUSTED_CAPTION_RUNTIME_SHA256='5fc03a3f38dce9f55609f2059077125ecc30b7f5fa1d31580f9e007fcf23200b'
 TRUSTED_ASSET_ROLES_SHA256='34355da32469e49ceb1ebdbbb1c443d025b4ae4e76aa8394789075f9ef18f1f2'
-TRUSTED_MOTION_REVIEW_SHA256='2f5134a0e7bd62ae8718d2e5d3c723cbd50d7948dd98f1984f594cb94f3a893f'
+TRUSTED_MOTION_REVIEW_SHA256='28d7692a462cb9be48ec1b274bc0fd27d0045c79cf48aaa7d4c554df5a1b382c'
 TRUSTED_ACTIONS_SHA256='4efcf86cb4f677f1369ca62bb5c87021262c8d92493428f4c91171280760db27'
 TRUSTED_ITERATION_SHA256='c419ca71f8fe66a5a3c870ecb5df4b8c67c8da734feba4f5d41c7be4457e5910'
 TRUSTED_PREFLIGHT_SHA256='561c976f7e8be8ab446e37cbbfcf2fa8d99e9c2d24219291a4f036000fe67e2d'
@@ -23,7 +23,7 @@ FROZEN_V90_EXAMPLE_SHA256={
     'source_fixture':'0a72e56eaa011f3daa4f5aceac281b7a8ff1d633807a0da475eb2ec562254236',
 }
 def read(p): return json.loads(Path(p).read_text())
-def save(p,v): Path(p).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+def save(p,v): Path(p).write_bytes((json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
 def sha(p):
     digest = hashlib.sha256()
     with Path(p).open('rb') as source:

@@ -147,7 +147,12 @@ class A6References(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="a6-outside-") as outside:
             external = Path(outside) / "secret.png"
             external.write_bytes(b"not image")
-            (self.root / "escape.png").symlink_to(external)
+            try:
+                (self.root / "escape.png").symlink_to(external)
+            except OSError as exc:
+                if getattr(exc, "winerror", None) == 1314:
+                    self.skipTest("symlink not permitted on this Windows host")
+                raise
             with self.assertRaises(check.CheckError):
                 check.local_file(self.root, "escape.png")
 

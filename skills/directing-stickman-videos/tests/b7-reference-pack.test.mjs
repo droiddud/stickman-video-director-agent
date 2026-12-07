@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {spawnPython} from '../scripts/python-bin.mjs';
 
 const skill = fileURLToPath(new URL('../', import.meta.url));
 const pack = path.join(skill, 'assets/b7');
@@ -65,7 +66,7 @@ test('B7 ships the sample-derived primitives with explicit dependencies and capa
 });
 
 test('B7 pixel and contact behavior tests pass without the original project', () => {
-  const run = spawnSync('python3', [path.resolve(pack, manifest.implementation.tests)], {
+  const run = spawnPython([path.resolve(pack, manifest.implementation.tests)], {
     cwd: skill, encoding: 'utf8', env: {...process.env, PYTHONPATH: '', PYTHONDONTWRITEBYTECODE: '1'}, timeout: 60000,
   });
   assert.equal(run.status, 0, run.stderr || run.error?.message);
@@ -81,7 +82,7 @@ test('B7 accepted V11 ending ships executable shared glyph/audio timing, not onl
   assert.equal(manifest.accepted_benchmark.sha256, '5aa572a5efc3855ec0455523664c0c23bd5e9d8a6337c04ed53869c40e50ae90');
   assert.equal(manifest.accepted_benchmark.media_bundled, true);
   assert.equal(manifest.accepted_paths.sha256, 'ef34ef602d97502ae295b91d282afe5eea3f69c4ee88855832c7a11e7bb482d8');
-  const run = spawnSync('python3', [path.resolve(pack, entry.tests)], {
+  const run = spawnPython([path.resolve(pack, entry.tests)], {
     cwd: skill, encoding: 'utf8', env: {...process.env, PYTHONPATH: '', PYTHONDONTWRITEBYTECODE: '1'}, timeout: 60000,
   });
   assert.equal(run.status, 0, run.stderr || run.error?.message);
@@ -209,7 +210,7 @@ test('B7 portrait captions reproduce measured shadow bounds at the original bitm
   // a recorded width or a word-count heuristic. This verifies this exact reference,
   // not narration alignment or visual approval of a future story.
   const script = `import json,sys\nfrom PIL import Image\nsys.path.insert(0,sys.argv[1])\nfrom b7_pixel_primitives import draw_caption\np=json.load(open(sys.argv[2]))\nprevious=0\nfor c in p['cues']:\n assert c['start'] >= previous and c['end'] > c['start'] and c['end'] <= 10\n previous=c['end']\n image=Image.new('RGB',(180,320))\n box=draw_caption(image,c['text'],y=264,margin=32)\n mask=image.getbbox()\n assert mask == (box[0],box[1],box[0]+box[2],box[1]+box[3])\n assert box[2] == c['drawn_width'] and box[2] <= .65*180\n assert box[0] == c['left_margin'] and 180-mask[2] == c['right_margin']\n assert c['bounds'] == dict(zip(('left','top','right','bottom'),mask))\nassert max(c['drawn_width'] for c in p['cues']) == 110\nassert p['cues'][1]['text'] == 'fast-forward button'\nprint(len(p['cues']))\n`;
-  const run = spawnSync('python3', ['-c', script, path.join(skill, 'scripts'), ledger], {
+  const run = spawnPython(['-c', script, path.join(skill, 'scripts'), ledger], {
     encoding: 'utf8', env: {...process.env, PYTHONDONTWRITEBYTECODE: '1'}, timeout: 60000,
   });
   assert.equal(run.status, 0, run.stderr || run.error?.message);
@@ -240,19 +241,19 @@ test('B7 guide and evidence remain usable after relocation without another chat 
   }
   const env = {...process.env, PYTHONPATH: '', PYTHONDONTWRITEBYTECODE: '1'};
   const calibration = path.join(temporary, 'calibration.png');
-  const run = spawnSync('python3', [path.resolve(movedPack, manifest.implementation.path), '--calibration', calibration], {
+  const run = spawnPython([path.resolve(movedPack, manifest.implementation.path), '--calibration', calibration], {
     cwd: temporary, encoding: 'utf8', env, timeout: 60000,
   });
   assert.equal(run.status, 0, run.stderr || run.error?.message);
   const png = fs.readFileSync(calibration);
   assert.equal(png.readUInt32BE(16), 960);
   assert.equal(png.readUInt32BE(20), 540);
-  const behavior = spawnSync('python3', [path.resolve(movedPack, manifest.implementation.tests)], {
+  const behavior = spawnPython([path.resolve(movedPack, manifest.implementation.tests)], {
     cwd: temporary, encoding: 'utf8', env, timeout: 60000,
   });
   assert.equal(behavior.status, 0, behavior.stderr || behavior.error?.message);
   assert.match(behavior.stderr, /Ran 28 tests/);
-  const ending = spawnSync('python3', [path.resolve(movedPack, manifest.ending_implementation.tests)], {
+  const ending = spawnPython([path.resolve(movedPack, manifest.ending_implementation.tests)], {
     cwd: temporary, encoding: 'utf8', env, timeout: 60000,
   });
   assert.equal(ending.status, 0, ending.stderr || ending.error?.message);
